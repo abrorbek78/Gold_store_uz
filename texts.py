@@ -56,8 +56,24 @@ TEXTS = {
 }
 
 CATALOG = {
-    "GS-101": {"name": "Браслет Serpenti White Gold", "price": 6800000, "img": "webapp/images/1.jpg"},
-    "GS-102": {"name": "Кольцо Love Classic White Gold 750", "price": 9500000, "img": "webapp/images/2.jpg"},
-    "GS-103": {"name": "Колье Pleated Heart Rose Gold 585", "price": 8200000, "img": "webapp/images/3.jpg"},
-    "GS-104": {"name": "Серьги Soleste Aquamarine White Gold", "price": 14500000, "img": "webapp/images/4.jpg"},
+    "GS-101": {
+        "name": "Браслет Serpenti White Gold",
+        "price": 6800000,
+        "img": "1.jpg",
+    },
+    "GS-102": {
+        "name": "Кольцо Love Classic White Gold 750",
+        "price": 9500000,
+        "img": "2.jpg",
+    },
+    "GS-103": {
+        "name": "Колье Pleated Heart Rose Gold 585",
+        "price": 8200000,
+        "img": "3.jpg",
+    },
+    "GS-104": {
+        "name": "Серьги Soleste Aquamarine White Gold",
+        "price": 14500000,
+        "img": "4.jpg",
+    },
 }
