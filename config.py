@@ -1,0 +1,17 @@
+﻿import os, pytz
+from dotenv import load_dotenv
+load_dotenv()
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
+SITE_URL = os.getenv("SITE_URL", "https://example.com")
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://example.com")
+PAYME_TOKEN = os.getenv("PAYME_TOKEN")
+CLICK_TOKEN = os.getenv("CLICK_TOKEN")
+SMTP_HOST = os.getenv("SMTP_HOST", "https://gmail.com")
+RESEND_API_KEY = os.getenv("RESEND_API_KEY")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
+SMTP_USER = os.getenv("SMTP_USER")
+SMTP_PASS = os.getenv("SMTP_PASS")
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL")
+TZ = pytz.timezone("Asia/Tashkent")
+os.makedirs("reports", exist_ok=True)
