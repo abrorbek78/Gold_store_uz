@@ -7,18 +7,30 @@ from config import TZ
 from database import add_order, get_order_by_id
 from reports_service import create_excel_report, create_pdf_report, send_reports_everywhere
 
-os.makedirs("webapp/images", exist_ok=True)
+os.makedirs("reports", exist_ok=True)
+
+@web.middleware
+async def cors_middleware(request, handler):
+    if request.method == "OPTIONS":
+        return web.Response(headers={
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+        })
+    resp = await handler(request)
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    return resp
 
 def create_web_app(bot: Bot):
-    app = web.Application()
+    app = web.Application(middlewares=[cors_middleware])
 
-    async def index_handler(request):
-       return web.FileResponse("index.html")
+    async def health_handler(request):
+        return web.Response(text="GOLD STORE UZ API IS LIVE")
 
     async def order_handler(request):
         data = await request.json()
         now_str = datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")
-        op_type = "ОПЛАТА" if data["action"] == "buy" else "БРОНЬ"
+        op_type = "ОПЛАТА" if data.get("action") == "buy" else "БРОНЬ"
 
         order_id = add_order(
             op_type=op_type,
@@ -28,7 +40,7 @@ def create_web_app(bot: Bot):
             payment_method=data["method"],
             customer_name=data["customer_name"],
             phone=data["phone"],
-            tg_username="Сайт (Web)",
+            tg_username="Сайт (Netlify)",
             lang=data.get("lang", "ru"),
             created_at=now_str,
         )
@@ -50,7 +62,6 @@ def create_web_app(bot: Bot):
         await send_reports_everywhere(bot, xlsx_p, pdf_p, caption, f"GOLD STORE UZ: {op_type} #{order_id}")
         return web.json_response({"status": "ok", "order_id": order_id})
 
-    app.router.add_get("/", index_handler)
+    app.router.add_get("/", health_handler)
     app.router.add_post("/api/order", order_handler)
-    app.router.add_static("/images/", path=".", show_index=False)
-    app.router.add_static("/", path=".", show_index=False)
+    return app
