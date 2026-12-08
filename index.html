@@ -190,9 +190,7 @@ async function sendOrder() {
   if (!name || !phone) return alert("Введите имя и телефон / Ism va telefonni kiriting!");
 
   const api = "https://" + "gold-store-uz-54us" + ".onrender.com" + "/api/order";
-  try {
-    await fetch(api, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: method === "Бронь" ? "book" : "buy",
+  const payload = {
+    action: method === "Бронь" ? "book" : "buy",
+    ref: cur.map(x => x.ref).join(","),
+    name: cur.map(x => x[lang].name).join(", "),
