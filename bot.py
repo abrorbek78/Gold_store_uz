@@ -1,4 +1,5 @@
-﻿import asyncio
+import asyncio
+import os
 from aiohttp import web
 from aiogram import Bot, Dispatcher
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -22,10 +23,13 @@ async def main():
     app = create_web_app(bot)
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(runner, "127.0.0.1", 8080)
-    await site.start()
 
     port = int(os.getenv("PORT", 8080))
     site = web.TCPSite(runner, "0.0.0.0", port)
-if __name__== "__main__":
+    await site.start()
+    print(f"GOLD STORE UZ RUNNING ON PORT {port}")
+
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
     asyncio.run(main())
