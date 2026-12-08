@@ -25,8 +25,7 @@ async def main():
     site = web.TCPSite(runner, "127.0.0.1", 8080)
     await site.start()
 
-    print("BOT AND WEBSITE GOLD STORE UZ RUNNING ON http://localhost:8080")
-    await dp.start_polling(bot)
-
+    port = int(os.getenv("PORT", 8080))
+    site = web.TCPSite(runner, "0.0.0.0", port)
 if __name__== "__main__":
     asyncio.run(main())
