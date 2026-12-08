@@ -13,7 +13,7 @@ def create_web_app(bot: Bot):
     app = web.Application()
 
     async def index_handler(request):
-        return web.FileResponse("webapp/index.html")
+       return web.FileResponse("index.html")
 
     async def order_handler(request):
         data = await request.json()
@@ -52,5 +52,5 @@ def create_web_app(bot: Bot):
 
     app.router.add_get("/", index_handler)
     app.router.add_post("/api/order", order_handler)
-    app.router.add_static("/images/", path="webapp/images", name="images")
-    return app
+    app.router.add_static("/images/", path=".", show_index=False)
+    app.router.add_static("/", path=".", show_index=False)
