@@ -1,178 +1,124 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GOLD STORE UZ</title>
-  <script src="https://telegram.org"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #fbfaf8; color: #1c1c1c; padding-bottom: 80px; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #fff; border-bottom: 1px solid #ece8e1; position: sticky; top: 0; z-index: 10; }
-    .logo { font-weight: 700; letter-spacing: 2px; font-size: 16px; }
-    .controls { display: flex; gap: 8px; align-items: center; }
-    .lang-btn { border: 1px solid #ddd; background: #fff; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
-    .lang-btn.active { background: #1c1c1c; color: #fff; border-color: #1c1c1c; }
-    .bot-btn { background: #9c7a54; color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-    .hero { text-align: center; padding: 36px 20px; background: #f4f1ec; }
-    .hero h1 { font-size: 24px; letter-spacing: 3px; font-weight: 500; margin-bottom: 10px; }
-    .hero p { color: #666; max-width: 560px; margin: 0 auto; font-size: 14px; line-height: 1.5; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; max-width: 1100px; margin: 28px auto; padding: 0 20px; }
-    .card { background: #fff; border: 1px solid #eee; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
-    .card img { width: 100%; height: 260px; object-fit: cover; background: #f2f2f2; }
-    .card-body { padding: 16px; }
-    .ref { font-size: 11px; color: #999; margin-bottom: 4px; }
-    .title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
-    .price { font-size: 15px; color: #9c7a54; font-weight: 700; margin-bottom: 14px; }
-    .btn-row { display: flex; gap: 8px; }
-    button.btn { flex: 1; padding: 10px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 13px; }
-    .btn-buy { background: #1c1c1c; color: #fff; }
-    .btn-book { background: #f0ece4; color: #1c1c1c; }
-    .cart-bar { position: fixed; bottom: 16px; right: 16px; background: #1c1c1c; color: #fff; padding: 12px 20px; border-radius: 30px; cursor: pointer; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2); z-index: 20; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 30; padding: 16px; }
-    .modal-box { background: #fff; padding: 24px; border-radius: 14px; width: 100%; max-width: 400px; }
-    .modal-box h3 { margin-bottom: 12px; }
-    .modal-box input, .modal-box select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 8px; }
-    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+    body { font-family: sans-serif; background: #fbfaf8; color: #1c1c1c; margin: 0; padding-bottom: 70px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: #fff; border-bottom: 1px solid #eee; }
+    .hero { text-align: center; padding: 30px 15px; background: #f4f1ec; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; max-width: 1050px; margin: 20px auto; padding: 0 15px; }
+    .card { background: #fff; border: 1px solid #eee; border-radius: 10px; overflow: hidden; }
+    .card img { width: 100%; height: 240px; object-fit: cover; display: block; }
+    .info { padding: 14px; }
+    .price { color: #9c7a54; font-weight: bold; margin: 8px 0 12px; }
+    .btns { display: flex; gap: 8px; }
+    button { flex: 1; padding: 9px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .b-cart { background: #f0ece4; }
+    .b-buy { background: #1c1c1c; color: #fff; }
+    .float-cart { position: fixed; bottom: 15px; right: 15px; background: #1c1c1c; color: #fff; padding: 12px 18px; border-radius: 25px; cursor: pointer; font-weight: bold; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+    .box { background: #fff; padding: 20px; border-radius: 12px; width: 90%; max-width: 360px; }
+    input, select { width: 100%; padding: 9px; margin: 6px 0; box-sizing: border-box; }
   </style>
 </head>
 <body>
 <header>
-  <div class="logo">GOLD STORE UZ</div>
-  <div class="controls">
-    <button class="lang-btn" onclick="setLang('uz')" id="btn-uz">UZ</button>
-    <button class="lang-btn active" onclick="setLang('ru')" id="btn-ru">RU</button>
-    <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
-    <a href="https://t.me" class="bot-btn" target="_blank">Telegram Бот</a>
+  <b>GOLD STORE UZ</b>
+  <div>
+    <button onclick="setL('uz')">UZ</button>
+    <button onclick="setL('ru')">RU</button>
+    <button onclick="setL('en')">EN</button>
   </div>
 </header>
+<div class="hero">
+  <h2>GOLD STORE UZ</h2>
+  <p id="desc">Онлайн-магазин изысканных женских золотых украшений.</p>
+</div>
+<div class="grid" id="list"></div>
+<div class="float-cart" onclick="openCart()">🛒 Корзина (<span id="cnt">0</span>)</div>
 
-<section class="hero">
-  <h1>GOLD STORE UZ</h1>
-  <p id="hero-desc">Онлайн-магазин изысканных женских золотых украшений. Гарантия подлинности, удобная онлайн-оплата через Payme и Click, быстрое бронирование и доставка по всему Узбекистану.</p>
-</section>
-
-<div class="grid" id="catalog"></div>
-
-<div class="cart-bar" onclick="openCart()">🛒 <span id="cart-label">Корзина</span> (<span id="cart-count">0</span>)</div>
-<div class="modal" id="orderModal">
-  <div class="modal-box">
-    <h3 id="modal-title">Оформление заявки</h3>
-    <div id="cart-list" style="margin-bottom:12px;"></div>
-    <input type="text" id="cust-name" placeholder="Ваше имя" />
-    <input type="tel" id="cust-phone" placeholder="+998 90 123 45 67" />
-    <select id="pay-method">
+<div class="modal" id="mod">
+  <div class="box">
+    <h3>Оформление заказа</h3>
+    <div id="summary" style="font-size:14px;margin-bottom:10px;"></div>
+    <input id="uname" placeholder="Ваше имя">
+    <input id="uphone" placeholder="+998 90 123 45 67">
+    <select id="umethod">
       <option value="Payme">Payme</option>
       <option value="Click">Click</option>
-      <option value="Бронь">Бронь (без предоплаты)</option>
+      <option value="Бронь">Бронь</option>
     </select>
-    <div class="btn-row">
-      <button class="btn btn-book" onclick="closeModal()">Отмена</button>
-      <button class="btn btn-buy" onclick="submitOrder()">Подтвердить</button>
+    <div class="btns">
+      <button class="b-cart" onclick="document.getElementById('mod').style.display='none'">Отмена</button>
+      <button class="b-buy" onclick="sendOrder()">Подтвердить</button>
     </div>
   </div>
 </div>
 
 <script>
-  const API_URL = "https://" + "gold-store-uz-54us" + ".onrender.com" + "/api/order";
-  const ITEMS = [
-    { ref: "GS-101", name: "Браслет Serpenti White Gold", price: 6800000, img: "1.jpg" },
-    { ref: "GS-102", name: "Кольцо Love Classic White Gold 750", price: 9500000, img: "2.jpg" },
-    { ref: "GS-103", name: "Колье Pleated Heart Rose Gold 585", price: 8200000, img: "3.jpg" },
-    { ref: "GS-104", name: "Серьги Soleste Aquamarine White Gold", price: 14500000, img: "4.jpg" }
-  ];
+const ITEMS = [
+  { ref: "GS-101", name: "Браслет Serpenti White Gold", price: 6800000, img: "1.jpg" },
+  { ref: "GS-102", name: "Кольцо Love Classic White Gold 750", price: 9500000, img: "2.jpg" },
+  { ref: "GS-103", name: "Колье Pleated Heart Rose Gold 585", price: 8200000, img: "3.jpg" },
+  { ref: "GS-104", name: "Серьги Soleste Aquamarine White Gold", price: 14500000, img: "4.jpg" }
+];
+const TXT = {
+  uz: "Nafis ayollar tilla taqinchoqlari onlayn-do'koni.",
+  ru: "Онлайн-магазин изысканных женских золотых украшений.",
+  en: "Online store of exquisite women's gold jewelry."
+};
+let lang = "ru", cart = [], cur = [];
 
-  const T = {
-    uz: { desc: "Nafis ayollar tilla taqinchoqlari onlayn-do'koni. Payme va Click orqali qulay to'lov hamda O'zbekiston bo'ylab yetkazib berish.", add: "🛒 Savatga", buy: "Sotib olish", cart: "Savat" },
-    ru: { desc: "Онлайн-магазин изысканных женских золотых украшений. Гарантия подлинности, удобная онлайн-оплата через Payme и Click, быстрое бронирование и доставка по всему Узбекистану.", add: "🛒 В корзину", buy: "Купить", cart: "Корзина" },
-    en: { desc: "Online store of exquisite women's gold jewelry. Certified authenticity, easy payment via Payme & Click, fast reservation and delivery across Uzbekistan.", add: "🛒 Add to Cart", buy: "Buy Now", cart: "Cart" }
-  };
+function setL(l) {
+  lang = l;
+  document.getElementById("desc").innerText = TXT[l];
+}
 
-  let lang = "ru";
-  let cart = [];
-  let directItem = null;
+function draw() {
+  document.getElementById("list").innerHTML = ITEMS.map((x, i) =>
+    <div class="card"><img src="${x.img}"><div class="info"><small>${x.ref}</small><div><b>${x.name}</b></div><div class="price">${x.price.toLocaleString()} UZS</div><div class="btns"><button class="b-cart" onclick="addC(${i})">🛒 В корзину</button><button class="b-buy" onclick="buy1(${i})">Купить</button></div></div></div>
+  ).join("");
+  document.getElementById("cnt").innerText = cart.length;
+}
+  function addC(i) { cart.push(ITEMS[i]); draw(); }
+function buy1(i) { cur = [ITEMS[i]]; showM(); }
+function openCart() { if (!cart.length) return alert("Корзина пуста"); cur = cart; showM(); }
 
-  function setLang(l) {
-    lang = l;
-    document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("btn-" + l).classList.add("active");
-    document.getElementById("hero-desc").innerText = T[l].desc;
-    document.getElementById("cart-label").innerText = T[l].cart;
-    render();
-  }
+function showM() {
+  const sum = cur.reduce((a, b) => a + b.price, 0);
+  document.getElementById("summary").innerHTML = cur.map(x => x.name).join("<br>") + <br><b>Итого: ${sum.toLocaleString()} UZS</b>;
+  document.getElementById("mod").style.display = "flex";
+}
 
-  function render() {
-    const el = document.getElementById("catalog");
-    el.innerHTML = ITEMS.map((it, idx) => 
-      <div class="card">
-        <img src="${it.img}" alt="${it.name}" />
-        <div class="card-body">
-          <div class="ref">${it.ref}</div>
-          <div class="title">${it.name}</div>
-          <div class="price">${it.price.toLocaleString("ru-RU")} UZS</div>
-          <div class="btn-row">
-            <button class="btn btn-book" onclick="addCart(${idx})">${T[lang].add}</button>
-            <button class="btn btn-buy" onclick="buyNow(${idx})">${T[lang].buy}</button>
-          </div>
-        </div>
-      </div>
-    ).join("");
-    document.getElementById("cart-count").innerText = cart.length;
-  }
-
-  function addCart(idx) {
-    cart.push(ITEMS[idx]);
-    render();
-  }
-
-  function buyNow(idx) {
-    directItem = [ITEMS[idx]];
-    openModal(directItem);
-  }
-
-  function openCart() {
-    if (!cart.length) return alert("Корзина пуста / Savat bo'sh");
-    directItem = null;
-    openModal(cart);
-  }
-
-  function openModal(list) {
-    const total = list.reduce((s, x) => s + x.price, 0);
-    document.getElementById("cart-list").innerHTML = list.map(x => <div class="cart-item"><span>${x.name}</span><b>${x.price.toLocaleString()} UZS</b></div>).join("") + <div style="margin-top:8px;font-weight:700;">Итого: ${total.toLocaleString()} UZS</div>;
-    document.getElementById("orderModal").style.display = "flex";
-  }
-
-  function closeModal() { document.getElementById("orderModal").style.display = "none"; }
-  async function submitOrder() {
-    const list = directItem || cart;
-    const name = document.getElementById("cust-name").value.trim();
-    const phone = document.getElementById("cust-phone").value.trim();
-    const method = document.getElementById("pay-method").value;
-    if (!name || !phone) return alert("Введите имя и телефон!");
-
-    const payload = {
+async function sendOrder() {
+  const name = document.getElementById("uname").value.trim();
+  const phone = document.getElementById("uphone").value.trim();
+  const method = document.getElementById("umethod").value;
+  if (!name || !phone) return alert("Введите имя и телефон");
+  const api = "https://" + "gold-store-uz-54us" + ".onrender.com" + "/api/order";
+  await fetch(api, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
       action: method === "Бронь" ? "book" : "buy",
-      ref: list.map(x => x.ref).join(","),
-      name: list.map(x => x.name).join(", "),
-      price: list.reduce((s, x) => s + x.price, 0),
+      ref: cur.map(x => x.ref).join(","),
+      name: cur.map(x => x.name).join(", "),
+      price: cur.reduce((a, b) => a + b.price, 0),
       method: method,
       customer_name: name,
       phone: phone,
       lang: lang
-    };
+    })
+  });
+  alert("✅ Заявка отправлена!");
+  if (cur === cart) cart = [];
+  draw();
+  document.getElementById("mod").style.display = "none";
+}
 
-    try {
-      await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      alert("✅ Заявка принята! Менеджер скоро свяжется с вами.");
-      if (!directItem) cart = [];
-      render();
-      closeModal();
-    } catch (e) {
-      alert("Ошибка отправки: " + e);
-    }
-  }
-
-  render();
+draw();
 </script>
 </body>
 </html>
